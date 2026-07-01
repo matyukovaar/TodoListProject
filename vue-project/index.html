@@ -1,13 +1,100 @@
 <!DOCTYPE html>
-<html lang="">
-  <head>
-    <meta charset="UTF-8">
-    <link rel="icon" href="/favicon.ico">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vite App</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Список дел</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+
+<body>
+  <div id="todo-list">
+    <div class="header">
+      <h1>{{ header || 'Добро пожаловать!' }}</h1>
+      <button v-if="editing" @click="doEdit(false)" class="btn btn-cancel">Отмена</button>
+      <button v-else @click="doEdit(true)" class="btn btn-primary">Добавить новое дело</button>
+    </div>
+    
+    <div v-if="editing" class="add-item-form">
+      <input 
+        @keyup.enter="saveItem" 
+        type="text" v-model="newItem" placeholder="Добавьте дело в список">
+      <label>
+        <input type="checkbox" v-model="newItemHighPriority">
+        Приоритетная задача
+      </label>
+      
+      <button 
+        :disabled="newItem.length === 0" 
+        @click="saveItem" 
+        class="btn btn-primary">
+        Сохранить
+      </button>
+    </div>
+
+    <p v-if="items.length === 0 || activeTodosCount === 0"> Вы выполнили все свои задачи!</p>
+    
+    <ul>
+      <li 
+        v-for="item in reversedItems" 
+        @click="toggleDone(item)"
+        :key="item.id"
+        class="static-class"
+        :class="{strikeout: item.done, priority: item.highPriority}"
+      >
+        {{ item.label }}
+      </li>
+    </ul>
+  </div>
+
+  <script src="https://unpkg.com/vue@3"></script>
+  <script>
+    const todoListApp = Vue.createApp({
+      data() {
+        return {
+          header: 'Список дел',
+          editing: false,
+          newItem: '',
+          newItemHighPriority: false,
+          items: [
+            { id: 1, label: 'Cходить в магазин', done: true, highPriority: false },
+            { id: 2, label: 'Приготовить обед', done: true, highPriority: false },
+            { id: 3, label: 'Написать курсовую', done: false, highPriority: true },
+          ]
+        }
+      },
+      computed: {
+        reversedItems() {
+          return [...this.items].reverse()
+        },
+        activeTodosCount() {
+          return this.items.filter(item => !item.done).length
+        }
+      },
+      methods: {
+        saveItem() {
+          if (!this.newItem.trim()) return 
+          
+          this.items.push({
+            id: this.items.length + 1, 
+            label: this.newItem,
+            done: false, 
+            highPriority: this.newItemHighPriority
+          })
+          this.newItem = ""
+          this.newItemHighPriority = false
+        },
+        doEdit(editing) {
+          this.editing = editing
+          this.newItem = ""
+          this.newItemHighPriority = false
+        },
+        toggleDone(item) {
+          item.done = !item.done
+        }
+      }
+    }).mount('#todo-list')
+  </script>
+</body>
+
 </html>
